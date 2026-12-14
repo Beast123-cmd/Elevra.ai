@@ -11,12 +11,15 @@ import { createClient } from "@/lib/supabase/client";
 import { Brand } from "@/components/shared/Brand";
 
 const ROLES = [
-  { value: "student", label: "Student" },
-  { value: "faculty", label: "Faculty" },
-  { value: "admin", label: "Admin" },
+  { value: "student", label: "Student", sample: "student.red@demo.edu", sampleLabel: "sample student" },
+  { value: "faculty", label: "Faculty", sample: "faculty1@demo.edu", sampleLabel: "sample mentor" },
+  { value: "admin", label: "Admin", sample: "admin@demo.edu", sampleLabel: "sample admin" },
 ] as const;
 
 type Role = (typeof ROLES)[number]["value"];
+
+// demo accounts share one password; without it the sample buttons are hidden
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 
 export default function LoginPage() {
   const [role, setRole] = useState<Role>("student");
@@ -89,6 +92,17 @@ export default function LoginPage() {
                   </Button>
                 </div>
               </form>
+              {DEMO_PASSWORD && (
+                <>
+                  <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wide text-slate-400">
+                    <span className="h-px flex-1 bg-slate-200" />or<span className="h-px flex-1 bg-slate-200" />
+                  </div>
+                  <Button type="button" variant="outline" className="h-11 w-full border-[#cfe0da] text-sm font-medium text-[#154e49] hover:bg-[#f1f7f5]" disabled={busy} onClick={() => void signIn(item.sample, DEMO_PASSWORD, item.value)}>
+                    {busy ? "Signing in…" : `Continue as ${item.sampleLabel}`}
+                  </Button>
+                  <p className="mt-2 text-center text-[11px] text-slate-400">One click, no password needed ({item.sample})</p>
+                </>
+              )}
             </TabsContent>
           ))}
         </Tabs>
